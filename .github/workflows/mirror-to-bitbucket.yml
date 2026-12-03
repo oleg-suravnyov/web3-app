@@ -1,0 +1,31 @@
+name: Mirror to Bitbucket
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror all branches and tags to Bitbucket
+        env:
+          BITBUCKET_USERNAME: ${{ secrets.BITBUCKET_USERNAME }}
+          BITBUCKET_API_TOKEN: ${{ secrets.BITBUCKET_API_TOKEN }}
+          BB_REPO: ${{ github.event.repository.name }}
+        run: |
+          set -eu
+          git config credential.helper ''
+          git config credential.helper '!f() { echo "username=${BITBUCKET_USERNAME}"; echo "password=${BITBUCKET_API_TOKEN}"; }; f'
+          git fetch origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          git push --force --prune "https://bitbucket.org/olegsuravnyov/${BB_REPO}.git" \
+            'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
