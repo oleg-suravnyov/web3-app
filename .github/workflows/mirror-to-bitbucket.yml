@@ -26,6 +26,7 @@ jobs:
           set -eu
           git config credential.helper ''
           git config credential.helper '!f() { echo "username=${BITBUCKET_USERNAME}"; echo "password=${BITBUCKET_API_TOKEN}"; }; f'
+          git checkout --detach HEAD
           git fetch origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
           git push --force --prune "https://bitbucket.org/olegsuravnyov/${BB_REPO}.git" \
             'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
